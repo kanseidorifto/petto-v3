@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: petto_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./petto-backend-net
+      dockerfile: petto-backend-net/Dockerfile
+    environment:
+      - ConnectionStrings__DefaultConnection=Host=db;Database=petto_db;Username=postgres;Password=password
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8080
+    ports:
+      - "5011:8080"
+    depends_on:
+      - db
+
+  ml-service:
+    build:
+      context: ./petto-recognition-api
+      dockerfile: Dockerfile
+    ports:
+      - "8000:80"
+    environment:
+      - BACKEND_URL=http://backend:8080/api/recognition/log
+      - API_BASE_URL=http://localhost:8000
+    volumes:
+      - ./petto-recognition-api/uploads:/app/uploads
+
+volumes:
+  postgres_data:

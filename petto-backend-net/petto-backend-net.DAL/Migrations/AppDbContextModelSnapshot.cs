@@ -443,6 +443,46 @@ namespace petto_backend_net.DAL.Migrations
                     b.ToTable("PostTaggedPets");
                 });
 
+            modelBuilder.Entity("petto_backend_net.DAL.Entities.RecognitionLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<float>("ConfidenceScore")
+                        .HasColumnType("real");
+
+                    b.Property<string>("CorrectedLabel")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<float>("EntropyScore")
+                        .HasColumnType("real");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsReviewed")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsUsedForRetraining")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool?>("IsUserConfirmed")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("PredictedLabel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("RecognitionLogs");
+                });
+
             modelBuilder.Entity("petto_backend_net.DAL.Entities.UserFriendship", b =>
                 {
                     b.Property<Guid>("ProfileRequestId")

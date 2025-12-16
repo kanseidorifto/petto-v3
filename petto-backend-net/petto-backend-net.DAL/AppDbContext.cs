@@ -25,6 +25,7 @@ public class AppDbContext : IdentityDbContext<UserProfile, IdentityRole<Guid>, G
     public DbSet<ChatParticipant> ChatParticipants { get; set; }
     public DbSet<ChatMessage> ChatMessages { get; set; }
     public DbSet<Notification> Notifications { get; set; }
+    public DbSet<RecognitionLog> RecognitionLogs { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

@@ -187,6 +187,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPostTaggedPetRepository, PostTaggedPetRepository>();
         services.AddScoped<IUserPostRepository, UserPostRepository>();
         services.AddScoped<IChatRoomRepository, ChatRoomRepository>();
+        services.AddScoped<IRecognitionLogRepository, RecognitionLogRepository>();
     }
 
     public static void AddServices(this IServiceCollection services)
@@ -199,5 +200,6 @@ public static class ServiceCollectionExtensions
         services.AddTransient<IPetProfileService, PetProfileService>();
         services.AddTransient<IUserPostService, UserPostService>();
         services.AddTransient<IChatService, ChatService>();
+        services.AddTransient<IRecognitionService, RecognitionService>();
     }
 }
