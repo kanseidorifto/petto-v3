@@ -29,5 +29,26 @@ namespace petto_backend_net.Controllers
             var id = await _recognitionService.AddLogAsync(resultDto);
             return Ok(new { Id = id });
         }
+
+        [HttpGet("uncertain")]
+        public async Task<IActionResult> GetUncertainLogs([FromQuery] float entropyThreshold = 0.5f, [FromQuery] int count = 10)
+        {
+            var logs = await _recognitionService.GetUncertainLogsAsync(entropyThreshold, count);
+            return Ok(logs);
+        }
+
+        [HttpGet("stats")]
+        public async Task<IActionResult> GetStats([FromQuery] float entropyThreshold = 0.5f)
+        {
+            var stats = await _recognitionService.GetStatsAsync(entropyThreshold);
+            return Ok(stats);
+        }
+
+        [HttpPost("verify")]
+        public async Task<IActionResult> VerifyLog([FromBody] VerifyLogDTO verifyDto)
+        {
+            await _recognitionService.VerifyLogAsync(verifyDto.LogId, verifyDto.CorrectedLabel);
+            return Ok();
+        }
     }
 }

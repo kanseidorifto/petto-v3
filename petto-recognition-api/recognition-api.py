@@ -69,6 +69,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.get("/classes")
+def get_classes():
+    return {
+        "species": animal_species_list,
+        "cat_breeds": cat_breed_list,
+        "dog_breeds": dog_breed_list,
+        "all": list(set(animal_species_list + cat_breed_list + dog_breed_list))
+    }
+
 # Розпізнавання виду тварини
 
 
@@ -156,16 +165,19 @@ async def recognize_animal(file: UploadFile = File(...)):
         "entropyScore": final_entropy
     }
     
+    log_id = None
     try:
-        # Fire and forget (or log error)
-        requests.post(BACKEND_URL, json=log_data, timeout=5)
+        response = requests.post(BACKEND_URL, json=log_data, timeout=5)
+        if response.status_code == 200:
+            log_id = response.json().get("id")
     except Exception as e:
         print(f"Failed to send log to backend: {e}")
 
     # Повернення отриманих результатів
     result = {
         "species": predicted_species,
-        "breed": predicted_breed
+        "breed": predicted_breed,
+        "logId": log_id
     }
 
     return JSONResponse(content=result)

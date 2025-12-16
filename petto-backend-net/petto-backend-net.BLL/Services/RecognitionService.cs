@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using petto_backend_net.BLL.DTO.Recognition;
 using petto_backend_net.BLL.Interfaces;
@@ -49,5 +50,40 @@ public class RecognitionService : IRecognitionService
 
         await _recognitionLogRepository.Add(log);
         return log.Id;
+    }
+
+    public async Task<IEnumerable<RecognitionLog>> GetUncertainLogsAsync(float entropyThreshold = 0.5f, int count = 10)
+    {
+        return await _recognitionLogRepository.GetUncertainLogsAsync(entropyThreshold, count);
+    }
+
+    public async Task VerifyLogAsync(Guid logId, string? correctedLabel)
+    {
+        var log = await _recognitionLogRepository.GetById(logId);
+        if (log == null)
+        {
+            throw new NotFoundException("RecognitionLog", logId);
+        }
+
+        log.IsReviewed = true;
+        if (!string.IsNullOrEmpty(correctedLabel))
+        {
+            log.CorrectedLabel = correctedLabel;
+        }
+        
+        await _recognitionLogRepository.Update(log);
+    }
+
+    public async Task<RecognitionStatsDTO> GetStatsAsync(float entropyThreshold = 0.5f)
+    {
+        var stats = await _recognitionLogRepository.GetStatsAsync(entropyThreshold);
+        return new RecognitionStatsDTO
+        {
+            TotalPending = stats.totalPending,
+            TotalReviewed = stats.totalReviewed,
+            AverageConfidence = stats.avgConf,
+            AverageEntropy = stats.avgEntropy,
+            UserCorrectionsCount = stats.userCorrections
+        };
     }
 }

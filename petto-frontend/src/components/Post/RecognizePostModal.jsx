@@ -9,7 +9,8 @@ import { dataUrlToFile } from '../../utils/dataUrlToFile';
 
 import { toast } from 'react-toastify';
 import useModal from '../../hooks/useModal';
-import { recognizePet } from '../../utils/recognizePet';
+import { recognizePet, sendFeedback, getRecognitionClasses } from '../../utils/recognizePet';
+import { useEffect } from 'react';
 
 Modal.setAppElement('#root');
 
@@ -18,7 +19,20 @@ const RecognizePostModal = ({ modalKey }) => {
 	const { isModalOpen, modalData, close } = useModal(modalKey);
 
 	const [result, setResult] = useState(null);
+	const [feedbackSent, setFeedbackSent] = useState(false);
+	const [showCorrectionInput, setShowCorrectionInput] = useState(false);
+	const [correctedLabel, setCorrectedLabel] = useState('');
+    const [availableClasses, setAvailableClasses] = useState([]);
+	
 	const cropperRef = useRef();
+
+    useEffect(() => {
+        if (isModalOpen) {
+            getRecognitionClasses().then(data => {
+                setAvailableClasses(data.all || []);
+            }).catch(console.error);
+        }
+    }, [isModalOpen]);
 
 	const crop = () => {
 		const imageElement = cropperRef?.current;
@@ -28,10 +42,17 @@ const RecognizePostModal = ({ modalKey }) => {
 
 	const closeCurrentModal = () => {
 		setResult(null);
+		setFeedbackSent(false);
+		setShowCorrectionInput(false);
+		setCorrectedLabel('');
 		close();
 	};
 
 	const onSubmit = async () => {
+		setResult(null);
+		setFeedbackSent(false);
+		setShowCorrectionInput(false);
+		
 		const cropped = crop();
 		const formData = new FormData();
 		cropped &&
@@ -46,6 +67,37 @@ const RecognizePostModal = ({ modalKey }) => {
 		});
 		console.log(result);
 		setResult(result);
+	};
+
+	const handleFeedback = async (isConfirmed) => {
+		if (isConfirmed) {
+			await submitFeedback(true, null);
+		} else {
+			setShowCorrectionInput(true);
+		}
+	};
+
+	const submitCorrection = async () => {
+		if (!correctedLabel.trim()) return;
+		await submitFeedback(false, correctedLabel);
+	};
+
+	const submitFeedback = async (isConfirmed, label) => {
+		if (result?.logId) {
+			try {
+				await sendFeedback({
+					logId: result.logId,
+					isConfirmed: isConfirmed,
+					correctedLabel: label
+				});
+				// toast.success("Thank you for your feedback!");
+				setFeedbackSent(true);
+				setShowCorrectionInput(false);
+			} catch (error) {
+				console.error(error);
+				toast.error("Failed to submit feedback.");
+			}
+		}
 	};
 
 	return (
@@ -80,20 +132,84 @@ const RecognizePostModal = ({ modalKey }) => {
 					</div>
 
 					{result && (
-						<div className="flex items-center gap-1 text-lg leading-none">
-							{t('post.recognizePostModal.result')} -
-							<div className="flex flex-wrap gap-1">
-								<span className="px-2 py-1 text-xl font-semibold text-white border rounded-lg bg-amber-500">
-									{result.species}
-								</span>
-								{result.breed ? (
+						<div className="flex flex-col items-center gap-2">
+							<div className="flex items-center gap-1 text-lg leading-none">
+								{t('post.recognizePostModal.result')} -
+								<div className="flex flex-wrap gap-1">
 									<span className="px-2 py-1 text-xl font-semibold text-white border rounded-lg bg-amber-500">
-										{result.breed}
+										{result.species}
 									</span>
-								) : (
-									<></>
-								)}
+									{result.breed ? (
+										<span className="px-2 py-1 text-xl font-semibold text-white border rounded-lg bg-amber-500">
+											{result.breed}
+										</span>
+									) : (
+										<></>
+									)}
+								</div>
 							</div>
+
+							{result.logId && !feedbackSent && !showCorrectionInput && (
+								<div className="flex flex-col items-center gap-2 mt-2 p-2 border-t border-gray-200 w-full">
+                                    <p className="text-xs text-gray-500 italic max-w-xs text-center">
+                                        {t('post.recognizePostModal.feedback.hint')}
+                                    </p>
+									<p className="text-sm text-gray-600">{t('post.recognizePostModal.feedback.question')}</p>
+									<div className="flex gap-2">
+										<button 
+											onClick={() => handleFeedback(true)}
+											className="px-3 py-1 text-sm text-white bg-green-500 rounded hover:bg-green-600"
+										>
+											{t('post.recognizePostModal.feedback.yes')}
+										</button>
+										<button 
+											onClick={() => handleFeedback(false)}
+											className="px-3 py-1 text-sm text-white bg-red-500 rounded hover:bg-red-600"
+										>
+											{t('post.recognizePostModal.feedback.no')}
+										</button>
+									</div>
+								</div>
+							)}
+
+							{showCorrectionInput && (
+								<div className="flex flex-col items-center gap-2 mt-2 p-2 border-t border-gray-200 w-full">
+									<p className="text-sm text-gray-600">{t('post.recognizePostModal.feedback.correction_prompt')}</p>
+									<input 
+										type="text" 
+                                        list="breeds-list"
+										className="border rounded px-2 py-1 w-full max-w-xs"
+										value={correctedLabel}
+										onChange={(e) => setCorrectedLabel(e.target.value)}
+										placeholder={t('post.recognizePostModal.feedback.correction_placeholder')}
+									/>
+                                    <datalist id="breeds-list">
+                                        {availableClasses.map((cls, idx) => (
+                                            <option key={idx} value={cls} />
+                                        ))}
+                                    </datalist>
+									<div className="flex gap-2">
+										<button 
+											onClick={submitCorrection}
+											className="px-3 py-1 text-sm text-white bg-blue-500 rounded hover:bg-blue-600"
+										>
+											{t('post.recognizePostModal.feedback.submit')}
+										</button>
+										<button 
+											onClick={() => setShowCorrectionInput(false)}
+											className="px-3 py-1 text-sm text-gray-600 bg-gray-200 rounded hover:bg-gray-300"
+										>
+											{t('post.recognizePostModal.feedback.cancel')}
+										</button>
+									</div>
+								</div>
+							)}
+							
+							{feedbackSent && (
+								<p className="text-sm text-green-600 mt-2 text-center">
+                                    {t('post.recognizePostModal.feedback.success', { label: correctedLabel || result.breed || result.species })}
+                                </p>
+							)}
 						</div>
 					)}
 					<button

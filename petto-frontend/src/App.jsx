@@ -17,6 +17,7 @@ import 'react-toastify/dist/ReactToastify.min.css';
 import MainNavMobileModal from './components/MainNavMobileModal';
 import Chats from './pages/Chats';
 import Conversation from './pages/Conversation';
+import AdminRecognition from './pages/AdminRecognition';
 import { dayjsSetup } from './utils/dayJsSetup';
 import ConversationLayout from './layouts/ConversationLayout';
 
@@ -37,6 +38,7 @@ function App() {
 						<Route path="/pets/:petId" element={<PetProfile />} />
 						<Route path="/search" element={<Search />} />
 						<Route path="/chats" element={<Chats />} />
+						<Route path="/admin/recognition" element={<AdminRecognition />} />
 					</Route>
 					<Route element={<ConversationLayout />}>
 						<Route path="/chats/:chatId" element={<Conversation />} />

@@ -27,6 +27,42 @@
             "send": "Send"
         }
     },
+    "admin": {
+        "recognition": {
+            "title": "Admin: Recognition Review",
+            "no_logs": "No uncertain logs to review.",
+            "loading": "Loading...",
+            "stats": {
+                "pending": "Pending Review",
+                "reviewed": "Reviewed",
+                "avg_entropy": "Avg. Entropy (Uncertainty)",
+                "user_corrections": "User Corrections"
+            },
+            "card": {
+                "predicted": "Predicted",
+                "confidence": "Confidence",
+                "entropy": "Entropy",
+                "confirm": "Confirm",
+                "correct": "Correct",
+                "save": "Save",
+                "cancel": "Cancel",
+                "placeholder": "Correct Label",
+                "user_feedback": "User Feedback",
+                "user_confirmed": "User confirmed ✅",
+                "user_corrected": "User suggested: {{label}} ✍️"
+            },
+            "help": {
+                "predicted": "The class the model thinks is most likely.",
+                "confidence": "How sure the model is (0-100%).",
+                "entropy": "Uncertainty score. Higher means the model is confused."
+            },
+            "notifications": {
+                "fetch_error": "Failed to fetch uncertain logs",
+                "verify_success": "Log verified successfully",
+                "verify_error": "Failed to verify log"
+            }
+        }
+    },
     "notifications": {
         "sendFriendRequest": {
             "pending": "Sending a friend request...",
@@ -370,7 +406,18 @@
         "recognizePostModal": {
             "title": "Recognize the post",
             "result": "Result",
-            "recognize": "Recognize!"
+            "recognize": "Recognize!",
+            "feedback": {
+                "question": "Is this correct?",
+                "yes": "Yes",
+                "no": "No",
+                "correction_prompt": "What is the correct breed/species?",
+                "correction_placeholder": "e.g. Golden Retriever",
+                "submit": "Submit",
+                "cancel": "Cancel",
+                "success": "Thanks for your help! We'll learn that this is a {{label}}.",
+                "hint": "Help us improve! Your answers help the AI recognize animals more accurately in the future."
+            }
         },
         "popup": {
             "delete": {
