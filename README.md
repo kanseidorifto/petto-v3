@@ -1,4 +1,4 @@
-# Petto: Social network for Pet owners - V2
+# Petto: Social network for Pet owners - V3
 
 My uni's final work
 
