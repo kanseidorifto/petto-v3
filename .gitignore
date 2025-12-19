@@ -18,3 +18,20 @@ logs
 
 # Enviroment
 .env
+
+# MLflow
+mlruns/
+mlflow.db
+
+# Python
+__pycache__/
+*.pyc
+
+# .NET
+bin/
+obj/
+
+# Node
+node_modules/
+dist/
+build/
